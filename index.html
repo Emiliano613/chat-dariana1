@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Chat para Dariana — Romántico Cristiano 💛</title>
+
+<style>
+  :root{--bg:#fff6fb;--card:#fff;--accent:#8a4bff;--accent-2:#f06aa8;--text:#222}
+  body{margin:0;font-family:Inter,system-ui,Roboto,Arial;background:var(--bg);padding:18px;display:flex;justify-content:center}
+  .container{width:100%;max-width:980px}
+  header{text-align:center;margin-bottom:12px}
+  header h1{margin:0;font-size:26px}
+  .app{display:grid;grid-template-columns:380px 1fr;gap:16px}
+  .panel{background:var(--card);border-radius:14px;padding:16px;box-shadow:0 10px 30px rgba(0,0,0,0.06)}
+  .left{min-height:560px}
+  .avatar{width:72px;height:72px;border-radius:12px;background:linear-gradient(135deg,var(--accent),var(--accent-2));display:flex;align-items:center;justify-content:center;color:white;font-weight:700;font-size:18px;margin-bottom:10px}
+  .gifts{display:flex;gap:8px;margin:8px 0 14px;flex-wrap:wrap}
+  .gift{padding:10px;border-radius:10px;border:1px solid rgba(0,0,0,0.04);cursor:pointer;background:#fff;min-width:110px;text-align:center}
+  .chatbox{background:#fff;border-radius:12px;padding:14px;height:520px;overflow:auto;display:flex;flex-direction:column;gap:10px}
+  .msg{max-width:72%;padding:10px 12px;border-radius:12px}
+  .me{align-self:flex-end;background:linear-gradient(90deg,var(--accent),var(--accent-2));color:white}
+  .bot{align-self:flex-start;background:#ffeafb;border:1px solid rgba(200,190,210,0.5);color:var(--text)}
+  .toolbar{display:flex;gap:8px;margin-top:10px;align-items:center}
+  .toolbar input{flex:1;padding:10px;border-radius:10px;border:1px solid #ccc}
+  .toolbar button{padding:10px 14px;border-radius:10px;border:none;background:var(--accent);color:white;cursor:pointer}
+  @media (max-width:900px){.app{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>💛 Chat especial para Dariana — Qwen-Max</h1>
+      <p style="color:#6b6b6b;margin:6px 0 0">Romántico • Cristiano • Directo de Emiliano 💐</p>
+    </header>
+
+    <div class="app">
+      <div class="panel left">
+        <div style="display:flex;align-items:center;gap:12px">
+          <div class="avatar">E ♥ D</div>
+          <div>
+            <strong>Para Dariana</strong><br>
+            <small style="color:#6b6b6b">Con amor y fe</small>
+          </div>
+        </div>
+
+        <div class="gifts">
+          <div class="gift" data-gift="rosa">🌹 Rosa con versículo</div>
+          <div class="gift" data-gift="cancion">🎶 Canción cristiana</div>
+          <div class="gift" data-gift="carta">💌 Carta especial</div>
+          <div class="gift" data-gift="orar">🙏 Oración</div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="chatbox" id="chatbox"></div>
+
+        <div class="toolbar">
+          <input id="messageInput" placeholder="Escríbele algo bonito..." />
+          <button id="sendBtn">Enviar</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+<script>
+const chatbox = document.getElementById('chatbox');
+const API_ENDPOINT = 'http://localhost:3001/chat';
+
+function addMsg(text, who='bot') {
+  const d = document.createElement('div');
+  d.className = 'msg ' + (who==='me' ? 'me' : 'bot');
+  d.textContent = text;
+  chatbox.appendChild(d);
+  chatbox.scrollTop = chatbox.scrollHeight;
+}
+
+async function sendToServer(text){
+  addMsg(text,'me');
+  addMsg('Escribiendo...','bot');
+
+  try{
+    const r = await fetch(API_ENDPOINT, {
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({ message: text })
+    });
+
+    const j = await r.json();
+
+    const nodes = document.querySelectorAll('.msg.bot');
+    if(nodes.length){
+      const last = nodes[nodes.length-1];
+      if(last.textContent==='Escribiendo...') last.remove();
+    }
+
+    addMsg(j.reply,'bot');
+  }catch(e){
+    addMsg('Error al conectar con el servidor.', 'bot');
+  }
+}
+
+document.getElementById('sendBtn').onclick = ()=>{
+  const text = document.getElementById('messageInput').value.trim();
+  if(!text) return;
+  document.getElementById('messageInput').value='';
+  sendToServer(text);
+};
+
+document.querySelectorAll('.gift').forEach(g=>{
+  g.onclick = ()=>{
+    const t = g.dataset.gift;
+    if(t==='rosa') sendToServer("Envía una rosa con un versículo de amor para Dariana.");
+    if(t==='cancion') sendToServer("Recomienda una canción cristiana romántica para Dariana.");
+    if(t==='carta') sendToServer("Escribe una carta romántica para Dariana firmada por Emiliano.");
+    if(t==='orar') sendToServer("Dedica una oración corta y dulce por Dariana.");
+  };
+});
+</script>
+</body>
+</html>
